@@ -1,4 +1,3 @@
-// UI.cpp
 #include "UI.h"
 #include <iostream>
 #include <windows.h>
@@ -25,8 +24,8 @@ namespace UI {
     void PrintBanner() {
         std::cout << CYAN << BOLD << R"(
         ╔═══════════════════════════════════════════════════════════╗
-        ║           DiskManager TUI - 极速磁盘分析引擎            ║
-        ║   Type 'help' for commands. Fast. Safe. Beautiful.      ║
+        ║           DiskManager TUI - 极速磁盘分析引擎             ║
+        ║   Type 'help' for commands. Fast. Safe. Beautiful.       ║
         ╚═══════════════════════════════════════════════════════════╝
         )" << RESET << "\n";
     }
@@ -50,7 +49,7 @@ namespace UI {
         for (const auto& f : files) {
             std::cout << "  " << GREEN << std::setw(12) << Utils::FormatSizeUTF8(f.size) << RESET << " | "
                 << Utils::FileTimeToUTF8(f.lastWriteTime) << " | "
-                << Utils::WStringToUTF8(f.path) << "\n";
+                << f.path << "\n"; // 直接输出 UTF-8 string
         }
     }
 
@@ -60,7 +59,7 @@ namespace UI {
         for (const auto& g : groups) {
             std::cout << "\n" << BOLD << YELLOW << "  ▶ 组 " << idx++ << " [" << Utils::FormatSizeUTF8(g.size) << " x " << g.files.size() << "]" << RESET << "\n";
             for (const auto& f : g.files) {
-                std::cout << "    " << BLUE << "└─ " << RESET << Utils::WStringToUTF8(f.path) 
+                std::cout << "    " << BLUE << "└─ " << RESET << f.path // 直接输出 UTF-8 string
                           << " (" << Utils::FileTimeToUTF8(f.lastWriteTime) << ")\n";
             }
         }

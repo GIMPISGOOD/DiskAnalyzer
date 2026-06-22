@@ -1,4 +1,3 @@
-// UI.h
 #pragma once
 #include <string>
 #include <vector>
@@ -20,7 +19,6 @@ namespace UI {
     void PrintSuccess(const std::string& msg);
     void PrintError(const std::string& msg);
     void PrintInfo(const std::string& msg);
-    
     void PrintLargeFiles(const std::vector<LargeFileInfo>& files);
     void PrintDuplicateGroups(const std::vector<DuplicateGroup>& groups);
 }

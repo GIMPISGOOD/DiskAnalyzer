@@ -5,7 +5,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(MSVC)
-    add_compile_options(/W4 /O2 /utf-8)
+    # /W4: 严格警告 /O2: 极限优化 /utf-8: 编码 /MP: 多核并行编译
+    add_compile_options(/W4 /O2 /utf-8 /MP)
     add_definitions(-DUNICODE -D_UNICODE)
 endif()
 

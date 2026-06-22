@@ -1,4 +1,3 @@
-// CommandHandler.cpp
 #include "CommandHandler.h"
 #include "UI.h"
 #include "FileScanner.h"
@@ -7,14 +6,14 @@
 #include "ReportExporter.h"
 #include <iostream>
 #include <algorithm>
+#include <sstream>
 
 void CommandHandler::Run() {
     std::string input;
     while (true) {
-        UI::PrintPrompt(ctx_.isScanned ? Utils::WStringToUTF8(ctx_.currentPath) : "");
+        UI::PrintPrompt(ctx_.isScanned ? ctx_.currentPath : ""); // currentPath 现在也是 string (在 Scan 里转)
         if (!std::getline(std::cin, input)) break;
         
-        // Trim
         input.erase(0, input.find_first_not_of(" \t\r\n"));
         input.erase(input.find_last_not_of(" \t\r\n") + 1);
         if (input.empty()) continue;
@@ -67,13 +66,17 @@ void CommandHandler::CmdHelp() {
 
 void CommandHandler::CmdScan(const std::vector<std::string>& args) {
     if (args.size() < 2) { UI::PrintError("用法: scan <路径> [阈值MB]"); return; }
-    ctx_.currentPath = Utils::UTF8ToWString(args[1]);
+    
+    // 保存 UTF-8 路径用于 UI 显示，但传入 Scanner 时需要 WString
+    ctx_.currentPath = args[1]; 
+    std::wstring wPath = Utils::UTF8ToWString(args[1]);
+    
     if (args.size() >= 3) ctx_.largeThresholdMB = std::stoull(args[2]);
     
     ctx_.allFiles.clear(); ctx_.largeFiles.clear(); ctx_.duplicates.clear();
     ctx_.isScanned = false; ctx_.isAnalyzed = false;
 
-    FileScanner::ScanDirectory(ctx_.currentPath, ctx_.allFiles, ctx_.largeFiles, ctx_.largeThresholdMB);
+    FileScanner::ScanDirectory(wPath, ctx_.allFiles, ctx_.largeFiles, ctx_.largeThresholdMB);
     ctx_.isScanned = true;
     UI::PrintSuccess("扫描完成。使用 'analyze' 查找重复文件，或 'show large' 查看大文件。");
 }
@@ -109,7 +112,7 @@ void CommandHandler::CmdClean() {
             return CompareFileTime(&a.lastWriteTime, &b.lastWriteTime) < 0;
         });
         for (size_t i = 0; i < group.files.size(); ++i) {
-            std::cout << "  " << UI::CYAN << i + 1 << ". " << UI::RESET << Utils::FileTimeToUTF8(group.files[i].lastWriteTime) << " | " << Utils::WStringToUTF8(group.files[i].path) << "\n";
+            std::cout << "  " << UI::CYAN << i + 1 << ". " << UI::RESET << Utils::FileTimeToUTF8(group.files[i].lastWriteTime) << " | " << group.files[i].path << "\n";
         }
         std::cout << UI::MAGENTA << "操作 [A:保留最新 B:保留最旧 M:手动 S:跳过]: " << UI::RESET;
         std::string choice; std::getline(std::cin, choice);
@@ -126,8 +129,9 @@ void CommandHandler::CmdClean() {
         } else continue;
 
         for (size_t idx : toDelete) {
-            std::cout << "  " << UI::RED << "✖ 移入回收站: " << UI::RESET << Utils::WStringToUTF8(group.files[idx].path) << "\n";
-            FileManager::MoveToRecycleBin(group.files[idx].path);
+            std::cout << "  " << UI::RED << "✖ 移入回收站: " << UI::RESET << group.files[idx].path << "\n";
+            // 调用 API 前转回 WString
+            FileManager::MoveToRecycleBin(Utils::UTF8ToWString(group.files[idx].path));
         }
     }
 }
