@@ -1,8 +1,15 @@
 #pragma once
+
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+
+#include <windows.h>
+#include <ctime> // 引入标准 C 时间库，替代 Windows 专属 API
+
 #include <string>
 #include <vector>
 #include <cstdint>
-#include <windows.h>
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
@@ -37,12 +44,23 @@ namespace Utils {
         return ss.str();
     }
 
+    // 纯数学转换：将 Windows FILETIME 转换为标准 time_t，彻底绕过 API 报错
     inline std::string FileTimeToUTF8(const FILETIME& ft) {
-        SYSTEMTIME st;
-        FileTimeToLocalSystemTime(&ft, &st);
-        char buf[64];
-        sprintf_s(buf, "%04d-%02d-%02d %02d:%02d", st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute);
-        return buf;
+        ULARGE_INTEGER ull;
+        ull.LowPart = ft.dwLowDateTime;
+        ull.HighPart = ft.dwHighDateTime;
+        
+        // 116444736000000000 是 1601年(Windows纪元) 到 1970年(Unix纪元) 的 100纳秒差值
+        time_t t = (time_t)((ull.QuadPart - 116444736000000000ULL) / 10000000);
+        
+        struct tm local_tm;
+        // 使用 MSVC 推荐的安全函数 localtime_s
+        if (localtime_s(&local_tm, &t) == 0) {
+            char buf[64];
+            strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M", &local_tm);
+            return buf;
+        }
+        return "Unknown-Time";
     }
 
     inline std::string WStringToUTF8(const std::wstring& wstr) {

@@ -42,7 +42,7 @@ void CommandHandler::Execute(const std::string& input) {
     auto args = ParseArgs(input);
     if (args.empty()) return;
     std::string cmd = args[0];
-    std::transform(cmd.begin(), cmd.end(), cmd.begin(), ::tolower);
+    std::transform(cmd.begin(), cmd.end(), cmd.begin(), [](unsigned char c) { return std::tolower(c); });
 
     if (cmd == "help") CmdHelp();
     else if (cmd == "scan") CmdScan(args);

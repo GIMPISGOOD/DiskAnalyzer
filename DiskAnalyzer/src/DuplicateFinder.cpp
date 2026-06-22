@@ -27,7 +27,7 @@ namespace DuplicateFinder {
 
         std::unordered_map<uint64_t, std::vector<FileInfo*>> fullGroups;
         std::vector<std::future<void>> futures;
-        int tasks = 0, processed = 0;
+        size_t tasks = 0, processed = 0;
         std::mutex mtx;
 
         for (auto& [h, group] : partialGroups) if (group.size() >= 2) tasks += group.size();

@@ -1,0 +1,3 @@
+C:/Users/60401/CPlusProjects/DiskAnalyzer/DiskAnalyzer/build/CMakeFiles/DiskManager.dir
+C:/Users/60401/CPlusProjects/DiskAnalyzer/DiskAnalyzer/build/CMakeFiles/edit_cache.dir
+C:/Users/60401/CPlusProjects/DiskAnalyzer/DiskAnalyzer/build/CMakeFiles/rebuild_cache.dir
