@@ -11,7 +11,8 @@
 void CommandHandler::Run() {
     std::string input;
     while (true) {
-        UI::PrintPrompt(ctx_.isScanned ? ctx_.currentPath : ""); // currentPath 现在也是 string (在 Scan 里转)
+        // 修复点：显式声明空字符串为 std::string，避免三元运算符类型推导失败
+        UI::PrintPrompt(ctx_.isScanned ? ctx_.currentPath : std::string("")); 
         if (!std::getline(std::cin, input)) break;
         
         input.erase(0, input.find_first_not_of(" \t\r\n"));
@@ -67,7 +68,7 @@ void CommandHandler::CmdHelp() {
 void CommandHandler::CmdScan(const std::vector<std::string>& args) {
     if (args.size() < 2) { UI::PrintError("用法: scan <路径> [阈值MB]"); return; }
     
-    // 保存 UTF-8 路径用于 UI 显示，但传入 Scanner 时需要 WString
+    // 现在 ctx_.currentPath 是 std::string，可以直接赋值
     ctx_.currentPath = args[1]; 
     std::wstring wPath = Utils::UTF8ToWString(args[1]);
     
@@ -130,7 +131,6 @@ void CommandHandler::CmdClean() {
 
         for (size_t idx : toDelete) {
             std::cout << "  " << UI::RED << "✖ 移入回收站: " << UI::RESET << group.files[idx].path << "\n";
-            // 调用 API 前转回 WString
             FileManager::MoveToRecycleBin(Utils::UTF8ToWString(group.files[idx].path));
         }
     }

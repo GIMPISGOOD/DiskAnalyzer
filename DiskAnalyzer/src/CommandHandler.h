@@ -10,7 +10,7 @@ struct SessionContext {
     bool isScanned = false;
     bool isAnalyzed = false;
     uintmax_t largeThresholdMB = 100;
-    std::wstring currentPath;
+    std::string currentPath; // <--- 修复点：改为 std::string
 };
 
 class CommandHandler {
